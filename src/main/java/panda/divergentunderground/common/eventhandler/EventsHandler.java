@@ -120,7 +120,8 @@ public class EventsHandler {
 			}
 		}  
 	  
-	  @SubscribeEvent
+	  // After every other mod, to slow down whatever speed they came up with instead of undoing it
+	  @SubscribeEvent(priority = EventPriority.LOWEST)
 		public void onBreakSpeed(BreakSpeed event) {
 			if (!(event.getState().getBlock() instanceof BlockHardStone) || !ConfigDivergentUnderground.doHardnessSlowdown) {
 				return;
@@ -147,7 +148,7 @@ public class EventsHandler {
 				slowdown += ConfigDivergentUnderground.hardnessZeroSD;
 			}
 
-			event.setNewSpeed(event.getOriginalSpeed() / slowdown);
+			event.setNewSpeed(event.getNewSpeed() / slowdown);
 		}
 	  
 	  protected int updateLCG = (new Random()).nextInt();

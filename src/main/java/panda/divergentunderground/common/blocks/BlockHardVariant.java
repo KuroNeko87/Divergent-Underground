@@ -17,12 +17,14 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldType;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import panda.divergentunderground.ConfigDivergentUnderground;
 import panda.divergentunderground.registries.OreRegistry;
 
 /**
@@ -34,6 +36,13 @@ public class BlockHardVariant extends BlockHardStone {
 
 	@Nullable
 	private final Item rock;
+	private final boolean metallurgy;
+
+	/**
+	 * The softest an ore of each mining level can be, which is also the hardest one of the level before can be.
+	 * An ore keeps its own hardness between those, so a higher level is never the easier one to mine.
+	 */
+	private static final float[] LEVEL_HARDNESS = { 1.5F, 2.0F, 3.0F, 4.0F, 5.0F, 6.5F, 8.0F };
 
 	/** Blocks asked for their light look for themselves in the world, and would ask us right back if they were not there. */
 	private final IBlockAccess aliasWorld = new IBlockAccess() {
@@ -81,12 +90,35 @@ public class BlockHardVariant extends BlockHardStone {
 	public BlockHardVariant(IBlockState replacement, int type, @Nullable Item rock) {
 		super(replacement, type, "");
 		this.rock = rock;
+		this.metallurgy = type != 0 && replacement.getBlock().getRegistryName().getNamespace().equals("metallurgy");
 	}
 
 	@Override
 	public float getBlockHardness(IBlockState state, World world, BlockPos pos) {
 		// Asked for at the time of use: some mods only settle their hardness after registration
-		return getAlias().getBlock().getBlockHardness(getAlias(), world, pos);
+		float hardness = getAlias().getBlock().getBlockHardness(getAlias(), world, pos);
+		if (!followsMiningLevel() || hardness < 0) {
+			return hardness;
+		}
+		int level = getAlias().getBlock().getHarvestLevel(getAlias());
+		if (level < 0) {
+			return hardness;
+		}
+		if (level >= LEVEL_HARDNESS.length - 1) {
+			return Math.max(hardness, LEVEL_HARDNESS[LEVEL_HARDNESS.length - 1]);
+		}
+		return MathHelper.clamp(hardness, LEVEL_HARDNESS[level], LEVEL_HARDNESS[level + 1]);
+	}
+
+	@Override
+	public int getHarvestLevel(IBlockState state) {
+		// Depth would ask for a diamond pickaxe for ores that are only found deep down, like osmium, whatever their level
+		return followsMiningLevel() ? getAlias().getBlock().getHarvestLevel(getAlias()) : super.getHarvestLevel(state);
+	}
+
+	/** Metallurgy has mining levels up to 7, and its ores are balanced around those instead of the depth. */
+	private boolean followsMiningLevel() {
+		return metallurgy && ConfigDivergentUnderground.balanceMetallurgy;
 	}
 
 	@Override

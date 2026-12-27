@@ -14,6 +14,7 @@ public class ConfigDivergentUnderground {
 	public static float hardnessTwoSD;
 	public static float hardnessThreeSD;
 	public static boolean doHardnessSlowdown;
+	public static boolean balanceMetallurgy;
 	public static boolean doCompression;
 	public static boolean doUpdateSound;
 	public static boolean addVanillaOreRockSmelting;
@@ -63,6 +64,7 @@ public class ConfigDivergentUnderground {
 		hardnessOneSD = config.getFloat("ReductionHardness1", MINING, 1.5f, 0, 32767, "How many times harder to mine a hardness level 1 rock will be");
 		hardnessTwoSD = config.getFloat("ReductionHardness2", MINING, 3.0f, 0, 32767, "How many times harder to mine a hardness level 2 rock will be");
 		hardnessThreeSD = config.getFloat("ReductionHardness3", MINING, 5.0f, 0, 32767, "How many times harder to mine a hardness level 3 rock will be");
+		balanceMetallurgy = config.getBoolean("BalanceMetallurgyOres", MINING, true, "Whether the hard ores of Metallurgy keep the mining level that mod gives them at any depth, with a hardness that goes up with that level. If false they use its original hardness, and deeper ores need a better pickaxe");
 		doCompression = config.getBoolean("DoRockCompression", MINING, false, "Determines if stone should change hardness based on it's surroundings on random ticks");
 		doUpdateSound  = config.getBoolean("DoUpdateSound", MINING, true, "Whether or not to play a sound when blocks are compressed or decompressed");
 		addVanillaOreRockSmelting = config.getBoolean("addVanillaOreRockSmelting", MINING, true, "Whether or not to add smelting recipes for iron and gold rocks");
