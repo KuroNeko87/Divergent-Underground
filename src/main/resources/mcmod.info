@@ -2,15 +2,15 @@
 {
   "modid": "divergentunderground",
   "name": "Divergent Underground",
-  "description": "",
+  "description": "Stone and ores get harder the deeper you go, and drop rocks. Works with the ores and stones of many other mods.",
 
-  "version": "0.52.0",
+  "version": "${version}",
   "mcversion": "${mcversion}",
-  "url": "",
+  "url": "https://github.com/KuroNeko87/Divergent-Underground",
   "updateUrl": "",
   "authorList": ["Cleverpanda714"],
 
-  "credits": "",
+  "credits": "Original mod by Cleverpanda714. This version is maintained by KuroNeko87.",
   "logoFile": "",
   "screenshots": [],
   "dependencies": []
