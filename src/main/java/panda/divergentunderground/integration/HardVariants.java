@@ -11,6 +11,8 @@ import java.util.Set;
 
 import javax.annotation.Nullable;
 
+import com.google.common.base.CaseFormat;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -70,6 +72,14 @@ public class HardVariants {
 			"antimony", "bismuth", "copper", "cupronickel", "lead", "mercury", "nickel", "pewter", "platinum",
 			"silver", "tin", "zinc" };
 
+	private static final String[] METALLURGY = {
+			"adamantine", "astral_silver", "atlarus", "carmot", "copper", "deep_iron", "infuscolium", "manganese",
+			"mithril", "orichalcum", "osmium", "oureclase", "platinum", "prometheum", "rubracium", "silver", "tin", "zinc" };
+
+	private static final String[] METALLURGY_NETHER = {
+			"alduorite", "ceruclase", "ignatius", "kalendrite", "lemurite", "lutetium", "midasium", "sanguinite",
+			"shadow_iron", "vulcanite", "vyroxeres" };
+
 	public static Set<BlockHardVariant> all() {
 		return VARIANTS.keySet();
 	}
@@ -91,6 +101,19 @@ public class HardVariants {
 		add(registry, "basemetals:adamantine_ore", 0, ORE, nether, "adamantine");
 		add(registry, "basemetals:coldiron_ore", 0, ORE, nether, "coldiron");
 		add(registry, "basemetals:starsteel_ore", 0, ORE, end, "starsteel");
+
+		// Metallurgy 4: Reforged
+		for (String metal : METALLURGY) {
+			add(registry, "metallurgy:" + metal + "_ore", 0, ORE, stone, metal);
+		}
+		for (String metal : METALLURGY_NETHER) {
+			add(registry, "metallurgy:" + metal + "_ore", 0, ORE, nether, metal);
+		}
+		add(registry, "metallurgy:eximite_ore", 0, ORE, end, "eximite");
+		add(registry, "metallurgy:meutoite_ore", 0, ORE, end, "meutoite");
+		for (String mineral : new String[] { "phosphorite", "potash", "sulfur" }) {
+			add(registry, "metallurgy:" + mineral + "_ore", 0, ORE, stone, null);
+		}
 
 		// Embers Rekindled
 		for (String metal : new String[] { "copper", "lead", "silver", "aluminum", "nickel", "tin" }) {
@@ -299,7 +322,7 @@ public class HardVariants {
 			if (entry.getValue() != null) {
 				event.getRegistry().register(entry.getValue());
 				String metal = METALS.get(entry.getKey());
-				DivergentUnderground.doDicts(Character.toUpperCase(metal.charAt(0)) + metal.substring(1), entry.getValue(), entry.getKey());
+				DivergentUnderground.doDicts(CaseFormat.LOWER_UNDERSCORE.to(CaseFormat.UPPER_CAMEL, metal), entry.getValue(), entry.getKey());
 			}
 		}
 	}

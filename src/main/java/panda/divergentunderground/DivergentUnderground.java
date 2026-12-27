@@ -51,10 +51,10 @@ import net.minecraftforge.common.config.Configuration;
 
 
 @Mod(modid = DivergentUnderground.MODID, name = DivergentUnderground.NAME, version = DivergentUnderground.VERSION,
-dependencies = "after:biomesoplenty;after:thermalfoundation;after:cofhworld;after:thermalexpansion;after:ic2;after:mekanism;after:forestry;after:immersiveengineering;after:quark;after:basemetals;after:thaumcraft;after:basemetals;after:chisel;after:tconstruct;after:geolosys;after:techreborn;after:iceandfire;after:embers;after:densemetals;after:osv;after:undergroundbiomes;after:mineralogy;")
+dependencies = "after:biomesoplenty;after:thermalfoundation;after:cofhworld;after:thermalexpansion;after:ic2;after:mekanism;after:forestry;after:immersiveengineering;after:quark;after:basemetals;after:thaumcraft;after:basemetals;after:chisel;after:tconstruct;after:geolosys;after:techreborn;after:iceandfire;after:embers;after:densemetals;after:osv;after:undergroundbiomes;after:mineralogy;after:metallurgy;")
 public class DivergentUnderground {
 	public static final String MODID = "divergentunderground";
-	public static final String VERSION = "0.65.0";
+	public static final String VERSION = "0.66.0";
 	public static final String NAME = "Divergent Underground";
 	public static SimpleNetworkWrapper wrapper;
 	

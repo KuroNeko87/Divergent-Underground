@@ -9,12 +9,18 @@ import akka.japi.Pair;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.particle.ParticleManager;
+import net.minecraft.init.Biomes;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.BlockRenderLayer;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldType;
+import net.minecraft.world.biome.Biome;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import panda.divergentunderground.registries.OreRegistry;
@@ -28,6 +34,49 @@ public class BlockHardVariant extends BlockHardStone {
 
 	@Nullable
 	private final Item rock;
+
+	/** Blocks asked for their light look for themselves in the world, and would ask us right back if they were not there. */
+	private final IBlockAccess aliasWorld = new IBlockAccess() {
+		@Override
+		public TileEntity getTileEntity(BlockPos pos) {
+			return null;
+		}
+
+		@Override
+		public int getCombinedLight(BlockPos pos, int lightValue) {
+			return lightValue;
+		}
+
+		@Override
+		public IBlockState getBlockState(BlockPos pos) {
+			return getAlias();
+		}
+
+		@Override
+		public boolean isAirBlock(BlockPos pos) {
+			return false;
+		}
+
+		@Override
+		public Biome getBiome(BlockPos pos) {
+			return Biomes.PLAINS;
+		}
+
+		@Override
+		public int getStrongPower(BlockPos pos, EnumFacing direction) {
+			return 0;
+		}
+
+		@Override
+		public WorldType getWorldType() {
+			return WorldType.DEFAULT;
+		}
+
+		@Override
+		public boolean isSideSolid(BlockPos pos, EnumFacing side, boolean fallback) {
+			return fallback;
+		}
+	};
 
 	public BlockHardVariant(IBlockState replacement, int type, @Nullable Item rock) {
 		super(replacement, type, "");
@@ -68,6 +117,11 @@ public class BlockHardVariant extends BlockHardStone {
 	@Override
 	public boolean canRenderInLayer(IBlockState state, BlockRenderLayer layer) {
 		return getAlias().getBlock().canRenderInLayer(getAlias(), layer);
+	}
+
+	@Override
+	public int getLightValue(IBlockState state, IBlockAccess world, BlockPos pos) {
+		return getAlias().getBlock().getLightValue(getAlias(), aliasWorld, BlockPos.ORIGIN);
 	}
 
 	@SideOnly(Side.CLIENT)
