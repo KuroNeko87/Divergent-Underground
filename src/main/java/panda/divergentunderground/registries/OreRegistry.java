@@ -52,7 +52,7 @@ public class OreRegistry {
 		ItemStack result = oreTable.get(input);
 		if (result == null)
 			return ItemStack.EMPTY;
-		return result;
+		return result.copy();
 	}
 
 }

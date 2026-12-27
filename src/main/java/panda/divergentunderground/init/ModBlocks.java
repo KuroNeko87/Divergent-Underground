@@ -1,7 +1,9 @@
 package panda.divergentunderground.init;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockStone;
@@ -46,6 +48,22 @@ public final class ModBlocks {
 	
 	public static final Block FOSSIL = simply(new BlockFossil(),"fossil");
 	public static final Block BOULDER = simplynormal(new BlockBoulder(),"boulder");
+
+	private static Map<IBlockState, BlockHardStone> replacements;
+
+	/** What each block turns into underground. Built on first use, when every mod has registered its blocks. */
+	public static synchronized Map<IBlockState, BlockHardStone> getReplacements() {
+		if (replacements == null) {
+			Map<IBlockState, BlockHardStone> map = new IdentityHashMap<>();
+			for (BlockHardStone hard : hardStones) {
+				if (hard.isUsable() && ConfigDivergentUnderground.shouldHarden(hard)) {
+					map.putIfAbsent(hard.getAlias(), hard);
+				}
+			}
+			replacements = map;
+		}
+		return replacements;
+	}
 
 	public static Block simplynormal(Block block, String name) {
 		return block.setRegistryName(DivergentUnderground.MODID, name).setTranslationKey(DivergentUnderground.MODID + "." + name).setCreativeTab(DivergentUnderground.Tab);

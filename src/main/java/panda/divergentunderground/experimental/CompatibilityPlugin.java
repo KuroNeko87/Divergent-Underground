@@ -40,8 +40,8 @@ public @interface CompatibilityPlugin {
 
                     DivergentUnderground.logger.debug("Discovered a compatibility plugin at {}", data.getClassName());
                     loaders.add((ICompatibilityPlugin) asmClass.newInstance());
-                } catch (Exception e) {
-                    e.printStackTrace();
+                } catch (Exception | LinkageError e) {
+                    DivergentUnderground.logger.error("Could not load " + data.getClassName() + ", support for that mod is off", e);
                 }
             }
 

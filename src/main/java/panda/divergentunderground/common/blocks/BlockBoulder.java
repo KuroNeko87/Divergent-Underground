@@ -31,6 +31,7 @@ public class BlockBoulder extends BlockFalling {
 	public static int toWait = 0;
 	public static int elapsed = 0;
 	public static boolean playedSound = false;
+	private static boolean scheduling = false;
 	
 	public BlockBoulder(int delay) {
 		toWait = delay;
@@ -53,7 +54,12 @@ public class BlockBoulder extends BlockFalling {
 	
 	@Override
     public void updateTick(World worldIn, BlockPos pos, IBlockState state, Random rand)
-    {    		 
+    {
+        	 // While chunks generate, scheduled updates run at once: this is the one scheduled below, still inside it
+        	 if (scheduling)
+        	 {
+        		 return;
+        	 }
         	 if (!worldIn.isRemote && (worldIn.isAirBlock(pos.down()) || canFallThrough(worldIn.getBlockState(pos.down()))) && pos.getY() >= 0)
              { 
         		 if(!playedSound){
@@ -62,7 +68,15 @@ public class BlockBoulder extends BlockFalling {
         		 }
         		 //worldIn.isChunkGeneratedAt(pos.getX(), pos.getZ())
         		 if(worldIn.isAnyPlayerWithinRangeAt(pos.getX(), pos.getY(), pos.getZ(), 32)){
-            		 worldIn.scheduleUpdate(pos, this, this.tickRate(worldIn));
+            		 scheduling = true;
+            		 try
+            		 {
+            			 worldIn.scheduleUpdate(pos, this, this.tickRate(worldIn));
+            		 }
+            		 finally
+            		 {
+            			 scheduling = false;
+            		 }
             		 elapsed++;        			 
         		 }
 

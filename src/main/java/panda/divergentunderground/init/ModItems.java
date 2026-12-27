@@ -56,6 +56,11 @@ public final class ModItems {
 		return simply(new ItemDU(ITEMSDIR+"integration/"+modid+"/ore_"+modid+"_"+key), "ore_"+modid+"_"+key);
 	}	
 	
+	//For mods found by registry name: metals look alike everywhere, so most models reuse a texture we already have
+	public static Item makeSharedOre(String modid,String key){
+		return simply(new ItemDU(""), "ore_"+modid+"_"+key);
+	}
+	
 	private static Item makeOre(String key){
 		return simply(new ItemDU(ITEMSDIR+"ore_"+key), "ore_"+key);
 	}

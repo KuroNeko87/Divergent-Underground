@@ -109,13 +109,7 @@ deobfCompile"codechicken:CodeChickenLib:1.12.2-3.2.2.355:universal"
   deobfCompile("appeng:appliedenergistics2:rv6-stable-6")
   deobfCompile("vazkii.autoreglib:AutoRegLib:1.3-28.19")
   deobfCompile("vazkii.quark:Quark:r1.5-146.9")
-  deobfCompile("thaumcraft:Thaumcraft:1.12.2:6.1.BETA26")
-  deobfCompile("baubles:Baubles:1.12:1.5.2")
 
-  deobfCompile("com.mcmoddev:AdditionalLootTables:1.12-2.0.3.39")
-  deobfCompile("com.mcmoddev:OreSpawn:1.12-3.2.2.125")
-  deobfCompile("com.mcmoddev:MMDLib:1.12-1.0.0-rc2.36")
-  deobfCompile("com.mcmoddev:BaseMetals:1.12-2.5.0-rc2.332")
   deobfCompile("team.chisel:Chisel:MC1.12.2-0.2.1.34")
   deobfCompile("team.chisel.ctm:CTM:MC1.12.2-0.3.3.22")
 

@@ -59,7 +59,7 @@ public class ThermalCompat implements ICompatibilityPlugin {
 	public static final Block HARD_IRIDIUM = ModBlocks.makeHardBlock(TFBlocks.blockOre.getStateFromMeta(7),1,texturePath+"ore_iridium",modid,"iridium");
 	public static final Item ORE_IRIDIUM = ModItems.makeOre(modid,"iridium");
 
-	public static final Block HARD_MITHRIL = ModBlocks.makeHardBlock(TFBlocks.blockOre.getStateFromMeta(8),1,texturePath+"ore_aluminum",modid,"mithril");
+	public static final Block HARD_MITHRIL = ModBlocks.makeHardBlock(TFBlocks.blockOre.getStateFromMeta(8),1,texturePath+"ore_mithril",modid,"mithril");
 	public static final Item ORE_MITHRIL = ModItems.makeOre(modid,"mithril");
 
 
@@ -160,7 +160,7 @@ public class ThermalCompat implements ICompatibilityPlugin {
 
 
 	@SubscribeEvent
-	public static void registerBlocks(RegistryEvent.Register<Block> event) {
+	public void registerBlocks(RegistryEvent.Register<Block> event) {
 		IForgeRegistry<Block> registry = event.getRegistry();
 
 		registry.register(HARD_COPPER);

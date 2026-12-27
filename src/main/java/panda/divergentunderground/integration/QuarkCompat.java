@@ -47,8 +47,16 @@ public class QuarkCompat implements ICompatibilityPlugin {
 	public static final Item ROCK_ICYSTONE = ModItems.makeRock(modid,"icystone");
 	
 	public static final Block BASALT_COBBLE = ModBlocks.simplynormal( new Block(Material.ROCK).setResistance(10f).setHardness(1.5f),modid+"_basalt_cobblestone");
-	public static final Block MARBLE_COBBLE = ModBlocks.simplynormal( new Block(Material.ROCK).setResistance(10f).setHardness(1.5f),modid+"_limestone_cobblestone");
-	public static final Block LIMESTONE_COBBLE = ModBlocks.simplynormal( new Block(Material.ROCK).setResistance(10f).setHardness(1.5f),modid+"_marble_cobblestone");
+	public static final Block MARBLE_COBBLE = ModBlocks.simplynormal( new Block(Material.ROCK).setResistance(10f).setHardness(1.5f),modid+"_marble_cobblestone");
+	public static final Block LIMESTONE_COBBLE = ModBlocks.simplynormal( new Block(Material.ROCK).setResistance(10f).setHardness(1.5f),modid+"_limestone_cobblestone");
+
+	private static boolean hasMarble(){
+		return RevampStoneGen.enableMarble && qmarble != null;
+	}
+	
+	private static boolean hasLimestone(){
+		return RevampStoneGen.enableLimestone && qlimestone != null;
+	}
 
     @Override
     public void preInit() {
@@ -57,29 +65,33 @@ public class QuarkCompat implements ICompatibilityPlugin {
 	
 	@Override
 	public void init(){
-		RockRegistry.addRock(Basalt.basalt, ROCK_BASALT);
-		RockRegistry.addRock(Biotite.biotite_ore, ModItems.ROCK_ENDSTONE);
+		// A block is null when the Quark feature it belongs to is turned off, whatever its own option says
+		if(Basalt.basalt != null){
+			RockRegistry.addRock(Basalt.basalt, ROCK_BASALT);
+			GameRegistry.addSmelting(new ItemStack(BASALT_COBBLE), new ItemStack(Basalt.basalt), 0.1f);
+		}
+		if(Biotite.biotite_ore != null){
+			RockRegistry.addRock(Biotite.biotite_ore, ModItems.ROCK_ENDSTONE);
+		}
 		
-		if(UndergroundBiomes.firestoneEnabled){
+		if(UndergroundBiomes.firestoneEnabled && UndergroundBiomes.firestoneState != null){
 			RockRegistry.addRock(UndergroundBiomes.firestoneState.getBlock(),0, ROCK_FIRESTONE);
 		}
-		if(UndergroundBiomes.icystoneEnabled){
+		if(UndergroundBiomes.icystoneEnabled && UndergroundBiomes.icystoneState != null){
 			RockRegistry.addRock(UndergroundBiomes.icystoneState.getBlock(),1, ROCK_ICYSTONE);
 		}
 		
-		if(RevampStoneGen.enableLimestone) {
+		if(hasLimestone()) {
 			RockRegistry.addRock(HARD_LIMESTONE, ROCK_LIMESTONE);	
 			RockRegistry.addRock(RevampStoneGen.limestone,0, ROCK_LIMESTONE);
-			GameRegistry.addSmelting(new ItemStack(LIMESTONE_COBBLE), new ItemStack(RevampStoneGen.marble), 0.1f);			
+			GameRegistry.addSmelting(new ItemStack(LIMESTONE_COBBLE), new ItemStack(RevampStoneGen.limestone), 0.1f);
 		}
 		
-		if(RevampStoneGen.enableMarble) {
+		if(hasMarble()) {
 			RockRegistry.addRock(HARD_MARBLE, ROCK_MARBLE);	
 			RockRegistry.addRock(RevampStoneGen.marble,0, ROCK_MARBLE);	
-			GameRegistry.addSmelting(new ItemStack(MARBLE_COBBLE), new ItemStack(RevampStoneGen.limestone), 0.1f);
+			GameRegistry.addSmelting(new ItemStack(MARBLE_COBBLE), new ItemStack(RevampStoneGen.marble), 0.1f);
 		}
-
-		GameRegistry.addSmelting(new ItemStack(BASALT_COBBLE), new ItemStack(Basalt.basalt), 0.1f);
 	
 	}
 
@@ -88,12 +100,13 @@ public class QuarkCompat implements ICompatibilityPlugin {
 		IForgeRegistry<Block> registry = event.getRegistry();
 	
 		//registry.register(HARD_BASALT);
-		if(RevampStoneGen.enableLimestone) {
+		registry.register(BASALT_COBBLE);
+		if(hasLimestone()) {
 		    registry.register(HARD_LIMESTONE);
 		    registry.register(LIMESTONE_COBBLE);
 		}
 		
-		if(RevampStoneGen.enableMarble) {
+		if(hasMarble()) {
 			registry.register(HARD_MARBLE);
 			registry.register(MARBLE_COBBLE);
 		}
@@ -118,13 +131,13 @@ public class QuarkCompat implements ICompatibilityPlugin {
 			OreDictionary.registerOre("rockFirestone",ROCK_FIRESTONE);
 		}
 		
-		if(RevampStoneGen.enableMarble) {
+		if(hasMarble()) {
 			registry.register(ROCK_MARBLE);
 			ModItems.registerItemBlock(registry, HARD_MARBLE);
 			ModItems.registerItemBlock(registry, MARBLE_COBBLE);
 			OreDictionary.registerOre("rockMarble",ROCK_MARBLE);
 		}
-		if(RevampStoneGen.enableLimestone) {
+		if(hasLimestone()) {
 			registry.register(ROCK_LIMESTONE);
 			ModItems.registerItemBlock(registry, HARD_LIMESTONE);
 			ModItems.registerItemBlock(registry, LIMESTONE_COBBLE);
@@ -147,13 +160,13 @@ public class QuarkCompat implements ICompatibilityPlugin {
 			ClientProxy.registerItemModel(ROCK_ICYSTONE);
 		}
 		
-		if(RevampStoneGen.enableMarble) {
+		if(hasMarble()) {
 			ClientProxy.registerItemModel(ROCK_MARBLE);
 			ClientProxy.registerBlockModel(HARD_MARBLE);
 			ClientProxy.registerBlockModel(MARBLE_COBBLE);
 		}
 		
-		if(RevampStoneGen.enableLimestone) {
+		if(hasLimestone()) {
 			ClientProxy.registerBlockModel(HARD_LIMESTONE);
 			ClientProxy.registerItemModel(ROCK_LIMESTONE);
 			ClientProxy.registerBlockModel(LIMESTONE_COBBLE);

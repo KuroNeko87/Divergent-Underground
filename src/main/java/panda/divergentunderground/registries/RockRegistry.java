@@ -64,7 +64,7 @@ public class RockRegistry {
 		ItemStack result = rockTable.get(input);
 		if (result == null)
 			return ItemStack.EMPTY;
-		return result;
+		return result.copy();
 	}
 
 }

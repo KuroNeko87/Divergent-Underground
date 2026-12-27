@@ -1,5 +1,8 @@
 package panda.divergentunderground.common.blocks;
 
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 import javax.annotation.Nonnull;
@@ -29,6 +32,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import panda.divergentunderground.ConfigDivergentUnderground;
@@ -39,6 +44,8 @@ import panda.divergentunderground.registries.RockRegistry;
 public class BlockHardStone extends BlockOre {
 	
 	public static final PropertyInteger DEPTH = PropertyInteger.create("hardness", 0,3);
+	
+	private static final Method SILK_TOUCH_DROP = ReflectionHelper.findMethod(Block.class, "getSilkTouchDrop", "func_180643_i", IBlockState.class);
 	
 	private IBlockState alias;
 	private int type;//0 = rock,1 = ore, 2= gem
@@ -55,10 +62,18 @@ public class BlockHardStone extends BlockOre {
             setHardness(1.5F);
             this.setHarvestLevel("pickaxe", 0);
         }else{
-            setHardness(alias.getBlock().getBlockHardness(alias, null, null));
+            setHardness(hardnessOf(alias));
             this.setHarvestLevel("pickaxe", alias.getBlock().getHarvestLevel(alias));
         }
         this.textureLocation = texture;
+	}
+	
+	private static float hardnessOf(IBlockState state) {
+		try {
+			return state.getBlock().getBlockHardness(state, null, null);
+		} catch (RuntimeException e) {
+			return 3.0F; // needs a world to answer: use the hardness of vanilla ores
+		}
 	}
 	
 	public BlockHardStone(int type,String texture) {
@@ -79,13 +94,10 @@ public class BlockHardStone extends BlockOre {
 		return alias.getBlock().onBlockActivated(worldIn, pos, alias, playerIn, hand, facing, hitX, hitY, hitZ);
 	}
 	
-	public boolean doStoneReplace(IBlockState oldstate,World world,BlockPos pos, int y, int y1){
-		if(alias == Blocks.AIR.getDefaultState() || oldstate != alias){
-			return false;
-		}
+	public boolean doStoneReplace(World world,BlockPos pos, int y, int y1){
     	IBlockState newBlockState = this.getStateFromDepth(y,y1,isSurroundedByCompressingBlocks(world, pos, true));
         if(newBlockState != null){
-        	world.setBlockState(pos, newBlockState, 2 /*no block update, no observer checks*/);
+        	world.setBlockState(pos, newBlockState, 2 | 16 /*no block update, no observer checks: those would load the next chunk over*/);
         	return true;
         }
         return false;
@@ -244,53 +256,35 @@ public class BlockHardStone extends BlockOre {
 
 	@Override
 	public void getDrops(NonNullList<ItemStack> drops, IBlockAccess world, BlockPos pos, IBlockState state, int fortune) {
-		Random rand = ((World)world).rand;
-		if(this.type == 1 || !ConfigDivergentUnderground.doGemDrops){
-			alias.getBlock().getDrops(drops, world, pos, alias, fortune);
-			
-			for(int i = 0; i < drops.size(); i++){
-				ItemStack stack = drops.get(i);
-				if (stack.getItem() == alias.getBlock().getItemDropped(alias, rand, fortune) &&
-						Block.getBlockFromItem(alias.getBlock().getItemDropped(alias,rand,fortune)) != Blocks.AIR){
-					drops.remove(stack);
-				}
-			}
+		Random rand = world instanceof World ? ((World)world).rand : RANDOM;
+		Item rock = getItemDropped(state, rand, fortune);
 
-			int count = rand.nextInt(fortune + 2) - 1;
-			if(OreRegistry.hasOres(new Pair(alias.getBlock(),alias.getBlock().getMetaFromState(alias)))){
-			ItemStack ore = OreRegistry.getOres(new Pair(alias.getBlock(),alias.getBlock().getMetaFromState(alias)));
+		if(this.type != 0 || rock == Items.AIR){
+			// The older method is the one some mods override, and it falls back to the newer one
+			List<ItemStack> aliasDrops = new ArrayList<>(alias.getBlock().getDrops(world, pos, alias, fortune));
+			convertDrops(aliasDrops, rand, fortune);
+			drops.addAll(aliasDrops);
+		}
+		if(rock != Items.AIR){
+			drops.add(new ItemStack(rock, quantityDropped(rand)));
+		}
+	}
 
-			if (count < 0)
-			{
-				count = 0;
-			}
-			ore.setCount(count+1);
-			drops.add(ore);
-			}
-		}else
-			if(this.type == 2){
-				alias.getBlock().getDrops(drops, world, pos, alias, fortune);
-				
-				for(int i = 0; i < drops.size(); i++){
-					ItemStack stack = drops.get(i);
-					if (stack.getItem() == alias.getBlock().getItemDropped(state, rand, fortune) &&
-							Block.getBlockFromItem(alias.getBlock().getItemDropped(alias,rand,fortune)) == Blocks.AIR){
-						drops.remove(stack);
-					}
-				}
+	/** Swaps the ore block or gem dropped by the normal version for our ore rock or uncut gem, if there is one. */
+	protected void convertDrops(List<ItemStack> drops, Random rand, int fortune) {
+		boolean gem = this.type == 2 && ConfigDivergentUnderground.doGemDrops;
+		Pair key = new Pair(alias.getBlock(), alias.getBlock().getMetaFromState(alias));
+		ItemStack replacement = gem ? GemRegistry.getGems(key) : OreRegistry.getOres(key);
+		if(replacement.isEmpty()){
+			return;
+		}
 
-				int count = rand.nextInt(fortune + 2) - 1;
-				if(GemRegistry.hasGems(new Pair(alias.getBlock(),alias.getBlock().getMetaFromState(alias)))){
-				ItemStack gem = GemRegistry.getGems(new Pair(alias.getBlock(),alias.getBlock().getMetaFromState(alias)));
-				if (count < 0)
-				{
-					count = 0;
-				}
-				gem.setCount(count+1);
-				drops.add(gem);
-				}
-			}
-		drops.add(new ItemStack(getItemDropped(state, rand, fortune),quantityDropped(rand)));
+		Item normal = alias.getBlock().getItemDropped(alias, rand, fortune);
+		if(gem == (Block.getBlockFromItem(normal) == Blocks.AIR)){
+			drops.removeIf(stack -> stack.getItem() == normal);
+		}
+		replacement.setCount(Math.max(rand.nextInt(fortune + 2) - 1, 0) + 1);
+		drops.add(replacement);
 	}
 
 
@@ -344,26 +338,48 @@ public class BlockHardStone extends BlockOre {
     }
     
 	@Override
-    protected ItemStack getSilkTouchDrop(IBlockState state)
-    {
-        Item item = Item.getItemFromBlock(alias.getBlock());
+	public boolean canSilkHarvest(World world, BlockPos pos, IBlockState state, EntityPlayer player)
+	{
+		return alias.getBlock().canSilkHarvest(world, pos, alias, player);
+	}
 
-        if (item == Items.AIR)
-        {
-            return ItemStack.EMPTY;
-        }
-        else
-        {
-            int i = 0;
+	@Override
+	protected ItemStack getSilkTouchDrop(IBlockState state)
+	{
+		// Ask the block we stand in for: our own meta is the hardness, which has nothing to do with its variants
+		try {
+			return (ItemStack) SILK_TOUCH_DROP.invoke(alias.getBlock(), alias);
+		} catch (ReflectiveOperationException e) {
+			return getAliasStack();
+		}
+	}
 
-            if (item.getHasSubtypes())
-            {
-                i = this.getMetaFromState(state);
-            }
+	/** The block this one stands in for. Air if there is none. */
+	public IBlockState getAlias()
+	{
+		return alias;
+	}
 
-            return new ItemStack(item, 1, i);
-        }
-    }
+	public ItemStack getAliasStack()
+	{
+		Item item = Item.getItemFromBlock(alias.getBlock());
+		if (item == Items.AIR)
+		{
+			return ItemStack.EMPTY;
+		}
+		return new ItemStack(item, 1, item.getHasSubtypes() ? alias.getBlock().getMetaFromState(alias) : 0);
+	}
+
+	public boolean isOre()
+	{
+		return this.type != 0;
+	}
+
+	/** Whether this can be placed in a world: it stands in for a real block, and was itself registered. */
+	public boolean isUsable()
+	{
+		return alias.getBlock() != Blocks.AIR && this.getRegistryName() != null && ForgeRegistries.BLOCKS.getValue(this.getRegistryName()) == this;
+	}
 	
 	  @Nonnull
 	  @Override
@@ -396,10 +412,10 @@ public class BlockHardStone extends BlockOre {
             isCompressingBlock(world.getBlockState(pos.up()).getBlock()) &&
 			isCompressingBlock(world.getBlockState(pos.down()).getBlock()) &&
             // Don't check outside of chunk, may make some exposed stone hard, but it cleans itself up quickly
-			((pos.getZ() % 16 == 0  && withinChunk) || isCompressingBlock(world.getBlockState(pos.north()).getBlock())) &&
-			((pos.getZ() % 16 == 15 && withinChunk) || isCompressingBlock(world.getBlockState(pos.south()).getBlock())) &&
-			((pos.getX() % 16 == 15 && withinChunk) || isCompressingBlock(world.getBlockState(pos.east() ).getBlock())) &&
-			((pos.getX() % 16 == 0  && withinChunk) || isCompressingBlock(world.getBlockState(pos.west() ).getBlock()));
+			(((pos.getZ() & 15) == 0  && withinChunk) || isCompressingBlock(world.getBlockState(pos.north()).getBlock())) &&
+			(((pos.getZ() & 15) == 15 && withinChunk) || isCompressingBlock(world.getBlockState(pos.south()).getBlock())) &&
+			(((pos.getX() & 15) == 15 && withinChunk) || isCompressingBlock(world.getBlockState(pos.east() ).getBlock())) &&
+			(((pos.getX() & 15) == 0  && withinChunk) || isCompressingBlock(world.getBlockState(pos.west() ).getBlock()));
 	}
 
 }

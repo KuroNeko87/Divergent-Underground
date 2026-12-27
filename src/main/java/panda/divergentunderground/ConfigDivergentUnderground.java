@@ -1,6 +1,9 @@
 package panda.divergentunderground;
 
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.config.Configuration;
+import panda.divergentunderground.common.blocks.BlockHardStone;
 
 
 
@@ -27,7 +30,29 @@ public class ConfigDivergentUnderground {
 	public static boolean enableBoulders;
 	public static boolean doChiselXP;
 	
+	public static boolean hardenOres;
+	public static String[] hardenBlacklist;
+	public static String[] extraHardBlocks;
+	public static int maxVariantOres;
+	
 	private static final String MINING ="mining";
+	private static final String COMPAT ="compatibility";
+	public static boolean shouldHarden(BlockHardStone hard) {
+		if (hard.isOre() && !hardenOres) {
+			return false;
+		}
+		IBlockState alias = hard.getAlias();
+		ResourceLocation name = alias.getBlock().getRegistryName();
+		for (String entry : hardenBlacklist) {
+			String blocked = entry.trim();
+			if (blocked.equals(name.getNamespace()) || blocked.equals(name.toString())
+					|| blocked.equals(name + ":" + alias.getBlock().getMetaFromState(alias))) {
+				return false;
+			}
+		}
+		return true;
+	}
+	
 	private ConfigDivergentUnderground(){DivergentUnderground.logger.info("Loading Config");}
 	
 	public static void load(Configuration config) {
@@ -54,6 +79,11 @@ public class ConfigDivergentUnderground {
 		boulderTries= config.getInt("BoulderTries", MINING, 2, 1, 32767, "How many times the boulder generator should try to generate. Increase if you don't see any"); 
 		
 		hideHardVariants = config.getBoolean("hideHardVariants", MINING, true, "Will hide hard stone block variants from the creative inventory, if enabled ");
+		
+		hardenOres = config.getBoolean("HardenOres", COMPAT, true, "Whether ores are turned into their hard versions as the world generates. Disable to leave every ore exactly as the mod that adds it (or an ore generation mod) placed it");
+		hardenBlacklist = config.getStringList("HardenBlacklist", COMPAT, new String[0], "Blocks that are never turned into hard versions as the world generates. One per line: modid, modid:block or modid:block:meta");
+		extraHardBlocks = config.getStringList("ExtraHardBlocks", COMPAT, new String[0], "More blocks to add hard versions of. One per line: modid:block or modid:block:meta. They keep their own look and drops. Must be the same on the server and its clients");
+		maxVariantOres = config.getInt("MaxVariantOres", COMPAT, 512, 0, 32767, "How many hard versions to add for ores generated for each type of stone (Underground Biomes, Ore Stone Variants, Dense Metals). Each uses a block ID: lower this if you run out, 0 to disable. Must be the same on the server and its clients");
 		if (config.hasChanged()) config.save();
 
 	}
