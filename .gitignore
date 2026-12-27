@@ -29,3 +29,9 @@ ores.png
 stones.png
 Untitled.png
 OreDrops.zip
+
+# mods to compile against, and files to hand out
+libs/*.jar
+/*.jar
+/*.zip
+/*.bundle
